@@ -35,7 +35,7 @@ on the same Wi-Fi, and `curl` (every Mac and most Linux systems have it). Maggy 
 
    ```
    /plugin marketplace add xavieroyj/maggy-claude-code
-   /plugin install maggy@maggy
+   /plugin install maggy-claude-code-plugin@maggy
    ```
 
 2. Claude Code asks for the **setup code**. In the Maggy app open *Plugins*, *Claude Code*, the **Connect** section, and copy the setup code (it starts with
@@ -75,7 +75,7 @@ line), makes no other network request, and sends nothing to anyone else.
 ## Uninstall
 
 ```
-/plugin uninstall maggy@maggy
+/plugin uninstall maggy-claude-code-plugin@maggy
 /plugin marketplace remove maggy
 ```
 

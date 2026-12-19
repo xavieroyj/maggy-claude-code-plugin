@@ -200,7 +200,7 @@ for ev, groups in h.items():
         assert c["async"] is True and c["timeout"] == 10, (ev, c)
 assert h["Notification"][0]["matcher"] == "idle_prompt"
 p = json.load(open(".claude-plugin/plugin.json"))
-assert p["userConfig"]["setup_code"]["sensitive"] is True and p["name"] == "maggy"
+assert p["userConfig"]["setup_code"]["sensitive"] is True and p["name"] == "maggy-claude-code-plugin"
 EOF
 fi
 [ -x scripts/maggy-hook.sh ] && ok "the script is executable" || bad "the script is not executable"
