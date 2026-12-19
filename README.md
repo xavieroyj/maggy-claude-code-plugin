@@ -34,7 +34,7 @@ on the same Wi-Fi, and `curl` (every Mac and most Linux systems have it). Maggy 
 1. In Claude Code, add this repository as a marketplace and install the plugin:
 
    ```
-   /plugin marketplace add xavieroyj/maggy-claude-code
+   /plugin marketplace add xavieroyj/maggy-claude-code-plugin
    /plugin install maggy-claude-code-plugin@maggy
    ```
 
@@ -53,7 +53,7 @@ A setup code without a key pin (a Maggy that cannot do HTTPS yet) works for ever
 ## How it works
 
 Every hook runs `scripts/maggy-hook.sh` with the event's JSON on its standard input. The script reads the setup code (the host name `maggy-xxxx.local`,
-the plugin's token and the pin of Maggy's own HTTPS key), and posts the fields Maggy needs (see Privacy) to `https://maggy-xxxx.local/v1/push/@maggy/claude-code` with
+the plugin's token and the pin of Maggy's own HTTPS key), and posts the fields Maggy needs (see Privacy) to `https://maggy-xxxx.local/v1/push/@maggy/claude-code-plugin` with
 `curl -4 --pinnedpubkey sha256//<pin>`. Maggy's certificate is made by Maggy itself, so instead of an authority the script checks the key's pin from the code.
 
 - **Permission requests** wait for you: the hook has 60 seconds, the card 50. If you tap **Allow** or **Deny**, Maggy answers the request and the script

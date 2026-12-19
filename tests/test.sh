@@ -33,9 +33,9 @@ command -v python3 >/dev/null || HAVE_PY=0
 
 echo "== the setup code"
 if [ $HAVE_PY = 1 ]; then
-  C=$(code maggy-8695.local @maggy/claude-code "$TOKEN" "$PIN")
+  C=$(code maggy-8695.local @maggy/claude-code-plugin "$TOKEN" "$PIN")
   OUT=$(dry "$C" PermissionRequest)
-  case $OUT in *'"https://maggy-8695.local/v1/push/@maggy/claude-code"'*) ok "a code with a pin: HTTPS to host and plugin" ;; *) bad "url: $OUT" ;; esac
+  case $OUT in *'"https://maggy-8695.local/v1/push/@maggy/claude-code-plugin"'*) ok "a code with a pin: HTTPS to host and plugin" ;; *) bad "url: $OUT" ;; esac
   case $OUT in *"-k --pinnedpubkey sha256//$PIN"*) ok "-k with --pinnedpubkey sha256//<pin>" ;; *) bad "pin args: $OUT" ;; esac
   case $OUT in curl\ -4\ -sS\ --max-time\ 55\ --config\ TMP/cfg\ --data-binary\ @TMP/body\ -o\ TMP/resp\ -w\ %\{http_code\}\ -k*) ok "the curl arguments: -4 -sS, --max-time 55 for a question, the body and the config from files" ;; *) bad "args: $OUT" ;; esac
   case $OUT in *"$TOKEN"*) bad "the token is on the command line or in the dry run" ;; *) ok "the token is not in the arguments (it is in a config file, shown as <token>)" ;; esac
@@ -47,17 +47,17 @@ if [ $HAVE_PY = 1 ]; then
   case $OUT in curl\ -4\ -sS\ --max-time\ 8\ *) ok "another event waits 8 s at most" ;; *) bad "stop: $OUT" ;; esac
   # a base64url body whose length needs padding of 1, 2 and 0 characters all read
   for h in a.b a.bc abc.def abc.defg; do
-    C=$(code "$h" @maggy/claude-code "$TOKEN" "$PIN")
+    C=$(code "$h" @maggy/claude-code-plugin "$TOKEN" "$PIN")
     case $(dry "$C" Stop) in *"https://$h/v1/push/"*) ok "padding: host $h reads" ;; *) bad "padding: host $h" ;; esac
   done
   # no pin: PermissionRequest is skipped (a card with buttons needs HTTPS), the rest goes over plain HTTP
-  C=$(code maggy-8695.local @maggy/claude-code "$TOKEN")
+  C=$(code maggy-8695.local @maggy/claude-code-plugin "$TOKEN")
   check "no pin: a PermissionRequest is skipped, silently" "" "$(dry "$C" PermissionRequest)"
   OUT=$(dry "$C" Stop)
-  case $OUT in *'"http://maggy-8695.local/v1/push/@maggy/claude-code"'*) ok "no pin: the other events go over plain HTTP" ;; *) bad "http: $OUT" ;; esac
+  case $OUT in *'"http://maggy-8695.local/v1/push/@maggy/claude-code-plugin"'*) ok "no pin: the other events go over plain HTTP" ;; *) bad "http: $OUT" ;; esac
   case $OUT in *pinnedpubkey* | *' -k'*) bad "no pin: -k/--pinnedpubkey given to a plain HTTP post" ;; *) ok "no pin: no -k and no --pinnedpubkey" ;; esac
   # a newer code with more fields still reads (the writer may add fields)
-  NEWER=maggy1:$(printf '%s' '{"host":"a.local","plugin":"@maggy/claude-code","token":"'$TOKEN'","pin":"'$PIN'","extra":{"x":1},"v":2}' | base64 | tr '+/' '-_' | tr -d '=\n')
+  NEWER=maggy1:$(printf '%s' '{"host":"a.local","plugin":"@maggy/claude-code-plugin","token":"'$TOKEN'","pin":"'$PIN'","extra":{"x":1},"v":2}' | base64 | tr '+/' '-_' | tr -d '=\n')
   case $(dry "$NEWER" Stop) in *'https://a.local/'*) ok "a code with fields it does not know still reads" ;; *) bad "newer code" ;; esac
   # a code with white space or a line break around it (pasted)
   case $(dry " $C
@@ -81,15 +81,15 @@ silent "base64url of something that is not JSON" "maggy1:aGVsbG8gd29ybGQ" Stop
 silent "a length that is no base64 length" "maggy1:abcde" Stop
 if [ $HAVE_PY = 1 ]; then
   for bad_host in 'a b' 'a;b' '-x' '.x' 'a"b' 'a$(id)'; do
-    BC=$(python3 -c 'import base64,json,sys;print("maggy1:"+base64.urlsafe_b64encode(json.dumps({"host":sys.argv[1],"plugin":"@maggy/claude-code","token":"0123456789abcdef0123456789abcdef"},separators=(",",":")).encode()).rstrip(b"=").decode())' "$bad_host")
+    BC=$(python3 -c 'import base64,json,sys;print("maggy1:"+base64.urlsafe_b64encode(json.dumps({"host":sys.argv[1],"plugin":"@maggy/claude-code-plugin","token":"0123456789abcdef0123456789abcdef"},separators=(",",":")).encode()).rstrip(b"=").decode())' "$bad_host")
     silent "a host that is not a name ($bad_host)" "$BC" Stop
   done
-  silent "a token that is not 32 hex digits" "$(code a.local @maggy/claude-code 0123)" Stop
+  silent "a token that is not 32 hex digits" "$(code a.local @maggy/claude-code-plugin 0123)" Stop
   silent "a plugin that is not an id" "$(code a.local 'claude-code' "$TOKEN")" Stop
   silent "a plugin id with a path in it" "$(code a.local '@maggy/../x' "$TOKEN")" Stop
-  silent "a pin of the wrong length" "$(code a.local @maggy/claude-code "$TOKEN" abc=)" Stop
+  silent "a pin of the wrong length" "$(code a.local @maggy/claude-code-plugin "$TOKEN" abc=)" Stop
   # an unreachable Maggy: nothing listens on this port
-  C=$(code 127.0.0.1 @maggy/claude-code "$TOKEN" "$PIN")
+  C=$(code 127.0.0.1 @maggy/claude-code-plugin "$TOKEN" "$PIN")
   OUT=$(post_for x PermissionRequest | CLAUDE_PLUGIN_OPTION_SETUP_CODE="$C" MAGGY_HOOK_HTTPS_PORT=9 sh "$HOOK" 2>&1)
   RC=$?
   if [ "$RC" = 0 ] && [ -z "$OUT" ]; then ok "Maggy away (connection refused): silent, exit 0"; else bad "away: exit $RC, '$OUT'"; fi
@@ -111,7 +111,7 @@ if [ $HAVE_PY = 1 ] && command -v openssl >/dev/null; then
     run() { # run CODE SESSION EVENT: the hook for real against the stand-in; its stdout
       post_for "$1" "$3" "$2" | CLAUDE_PLUGIN_OPTION_SETUP_CODE="$1" MAGGY_HOOK_HTTPS_PORT=$HPORT MAGGY_HOOK_HTTP_PORT=$PPORT sh "$HOOK" 2>"$TMP/err"
     }
-    GOOD=$(code 127.0.0.1 @maggy/claude-code "$TOKEN" "$REAL_PIN")
+    GOOD=$(code 127.0.0.1 @maggy/claude-code-plugin "$TOKEN" "$REAL_PIN")
     ALLOW='{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}'
     check "Allow: the answer is printed exactly" "$ALLOW" "$(run "$GOOD" allow PermissionRequest)"
     case $(run "$GOOD" deny PermissionRequest) in *'"behavior":"deny","message":"Denied on Maggy"'*) ok "Deny: the answer is printed" ;; *) bad "deny" ;; esac
@@ -122,15 +122,15 @@ if [ $HAVE_PY = 1 ] && command -v openssl >/dev/null; then
     # what was sent
     LAST=$(tail -n 1 "$TMP/port.log")
     case $LAST in *'"auth": "Bearer '$TOKEN'"'*) ok "the Authorization header carried the token" ;; *) bad "auth: $LAST" ;; esac
-    case $LAST in *'"path": "/v1/push/@maggy/claude-code"'*) ok "the path is /v1/push/@maggy/claude-code" ;; *) bad "path: $LAST" ;; esac
+    case $LAST in *'"path": "/v1/push/@maggy/claude-code-plugin"'*) ok "the path is /v1/push/@maggy/claude-code-plugin" ;; *) bad "path: $LAST" ;; esac
     case $LAST in *'"type": "application/json"'*) ok "Content-Type: application/json" ;; *) bad "type: $LAST" ;; esac
     case $LAST in *'\"hook_event_name\":\"Stop\"'*'"tls": true'*) ok "the hook's input was the body, over TLS" ;; *) bad "body: $LAST" ;; esac
-    WRONG=$(code 127.0.0.1 @maggy/claude-code "$TOKEN" "$PIN")
+    WRONG=$(code 127.0.0.1 @maggy/claude-code-plugin "$TOKEN" "$PIN")
     N=$(wc -l <"$TMP/port.log" | tr -d ' ')
     check "a wrong pin: nothing is printed" "" "$(run "$WRONG" allow PermissionRequest)"
     check "a wrong pin: nothing reached the server's handler" "$N" "$(wc -l <"$TMP/port.log" | tr -d ' ')"
     # no pin: plain HTTP for the events without a question
-    NOPIN=$(code 127.0.0.1 @maggy/claude-code "$TOKEN")
+    NOPIN=$(code 127.0.0.1 @maggy/claude-code-plugin "$TOKEN")
     run "$NOPIN" x PostToolUse >/dev/null
     case $(tail -n 1 "$TMP/port.log") in *'"tls": false'*) ok "no pin: a PostToolUse went over plain HTTP" ;; *) bad "plain http" ;; esac
     N=$(wc -l <"$TMP/port.log" | tr -d ' ')

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Posts a Claude Code hook event to your Maggy desk pet (https://github.com/xavieroyj/maggy-claude-code).
+# Posts a Claude Code hook event to your Maggy desk pet (https://github.com/xavieroyj/maggy-claude-code-plugin).
 #
 #   stdin    the hook's JSON input, sent to Maggy as it is
 #   stdout   only for a PermissionRequest that you answered on Maggy: the Allow / Deny JSON that Claude Code reads
