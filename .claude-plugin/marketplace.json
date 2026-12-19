@@ -1,0 +1,14 @@
+{
+  "name": "maggy",
+  "owner": { "name": "xavieroyj" },
+  "description": "Claude Code plugins for the Maggy desk pet.",
+  "plugins": [
+    {
+      "name": "maggy",
+      "source": "./",
+      "description": "Show Claude Code's permission requests, and when it is done or stuck, on your Maggy desk pet: tap Allow or Deny on its screen.",
+      "category": "notifications",
+      "tags": ["maggy", "permissions", "hooks"]
+    }
+  ]
+}
